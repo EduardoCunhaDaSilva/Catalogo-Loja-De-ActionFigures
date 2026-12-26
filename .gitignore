@@ -1,0 +1,22 @@
+# Modelos originais (~100 MB cada, no limite do GitHub). O site usa modelo-leve.glb e modelo-mobile.glb
+/modelo.glb
+/modelo-animado.glb
+
+# Fotos e dados de rosto (pessoal, não usados pela página)
+/img/rosto*
+/img/recorte-capacete.png
+/3d/rosto*
+
+# Saídas geradas pelo Blender
+/3d/saida*/
+*.blend
+*.blend1
+__pycache__/
+
+# Sistema / editor / segredos
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.claude/
+.env*

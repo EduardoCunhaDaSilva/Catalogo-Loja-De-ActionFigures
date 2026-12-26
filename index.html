@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiverso 616 — Action Figures Marvel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0506;
+    --bg2:#140a0b;
+    --metal:#2a313b;
+    --metal-hi:#5b6674;
+    --cyan:#ff3b30;
+    --cyan-dim:#a3121b;
+    --text:#f6ecec;
+    --muted:#b3a5a6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Rajdhani',sans-serif;
+    font-size:18px;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  body.travado{overflow:hidden}
+  h1,h2,h3,.orb{font-family:'Orbitron',sans-serif;letter-spacing:.04em}
+  a{color:inherit;text-decoration:none}
+
+  /* ===== NAV ===== */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px 5vw;
+    background:linear-gradient(to bottom,rgba(10,5,6,.85),transparent);
+    opacity:0;
+  }
+  .logo{font-family:'Orbitron';font-weight:900;font-size:20px;letter-spacing:.15em}
+  .logo span{color:var(--cyan)}
+  nav ul{display:flex;gap:32px;list-style:none;font-weight:600;text-transform:uppercase;font-size:15px;letter-spacing:.12em}
+  nav ul a{color:var(--muted);transition:color .2s}
+  nav ul a:hover{color:var(--cyan)}
+
+  /* ===== HERO ===== */
+  #hero{
+    position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #particulas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+  .grade{
+    position:absolute;inset:-20% 0 0 0;z-index:0;
+    background-image:
+      linear-gradient(rgba(255,59,48,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,59,48,.07) 1px,transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);
+  }
+  .brilho{
+    position:absolute;width:70vmin;height:70vmin;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,59,48,.22),transparent 65%);
+    filter:blur(20px);z-index:0;
+  }
+  .palco{
+    position:relative;z-index:2;
+    width:min(560px,82vw,calc(90vh * 900 / 1100));aspect-ratio:900/1100;
+  }
+  .cena{position:absolute;inset:0}
+  #modelo3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;cursor:grab;touch-action:pan-y}
+  .palco{pointer-events:none}
+  /* luz do olho tomando a tela */
+  #clarao{position:absolute;left:50%;top:50%;width:40vmin;height:40vmin;margin:-20vmin 0 0 -20vmin;z-index:5;
+    border-radius:50%;pointer-events:none;opacity:0;
+    background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.85) 25%,rgba(255,240,235,.35) 50%,transparent 70%)}
+  #branco{position:fixed;inset:0;z-index:100;background:#fff;opacity:0;pointer-events:none}
+  /* cena 2: depois do clarão */
+  #hero.cena2 #modelo3d,#hero.cena2 #palco,#hero.cena2 #clarao{display:none}
+  #hero.cena2 .hero-texto{left:6vw;right:6vw;bottom:auto;top:50%;margin-top:-170px;max-width:none;text-align:center}
+  #hero.cena2 .hero-texto h1{font-size:clamp(30px,10vw,110px);overflow-wrap:anywhere}
+  #hero.cena2 .hero-texto p{max-width:620px;margin-left:auto;margin-right:auto}
+  #hero.cena2 .brilho{width:110vmin;height:110vmin;background:radial-gradient(circle,rgba(255,59,48,.3),transparent 65%)}
+  #modelo3d:active{cursor:grabbing}
+  .credito{position:absolute;left:6vw;bottom:10px;z-index:4;font-size:11px;color:#6b5556}
+  .credito a{text-decoration:underline}
+  .carregando{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;
+    font-family:'Orbitron';font-size:12px;letter-spacing:.3em;color:var(--cyan);white-space:nowrap}
+
+  /* HUD */
+  .hud{position:absolute;inset:-12%;z-index:1;pointer-events:none}
+  .hud svg{width:100%;height:100%}
+  .hud-txt{
+    position:absolute;font-family:'Orbitron';font-size:11px;letter-spacing:.2em;
+    color:var(--cyan);text-shadow:0 0 8px var(--cyan);opacity:0;white-space:nowrap
+  }
+  .hud-txt.t1{top:12%;left:-8%}
+  .hud-txt.t2{top:30%;right:-12%}
+  .hud-txt.t3{bottom:22%;right:-16%}
+  .hud-txt.t4{bottom:6%;right:-6%}
+  .scan{
+    position:absolute;left:5%;right:5%;height:3px;top:0;z-index:5;
+    background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+    box-shadow:0 0 18px var(--cyan);opacity:0;
+  }
+  .confirmado{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
+    font-family:'Orbitron';font-weight:700;font-size:clamp(14px,2vw,20px);letter-spacing:.35em;
+    color:var(--cyan);text-shadow:0 0 14px var(--cyan);
+    border:1px solid var(--cyan);padding:10px 22px;background:rgba(10,5,6,.7);
+    opacity:0;white-space:nowrap;
+  }
+
+  .hero-texto{
+    position:absolute;z-index:3;left:6vw;bottom:14vh;max-width:460px;
+  }
+  .hero-texto .tag{
+    display:inline-block;font-family:'Orbitron';font-size:12px;letter-spacing:.3em;
+    color:var(--cyan);border-left:2px solid var(--cyan);padding-left:10px;margin-bottom:14px;
+  }
+  .hero-texto h1{font-size:clamp(34px,5vw,64px);line-height:1.05;font-weight:900}
+  .hero-texto h1 span{color:var(--cyan);text-shadow:0 0 24px rgba(255,59,48,.6)}
+  .hero-texto p{color:var(--muted);margin:16px 0 26px;font-size:20px}
+  .hero-texto > *{opacity:0}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'Orbitron';font-weight:700;font-size:14px;letter-spacing:.18em;text-transform:uppercase;
+    padding:16px 30px;color:#fff;background:linear-gradient(135deg,#ff5a4e,#c8141c 45%,#7a0a10);
+    clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+    box-shadow:0 0 30px rgba(255,59,48,.5);transition:transform .2s,box-shadow .2s;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(255,59,48,.8)}
+  .btn.fantasma{background:transparent;color:var(--cyan);border:1px solid var(--cyan);box-shadow:none}
+
+  .rolar{
+    position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:3;
+    font-family:'Orbitron';font-size:10px;letter-spacing:.3em;color:var(--muted);opacity:0;text-align:center
+  }
+  .rolar i{display:block;width:1px;height:40px;margin:8px auto 0;background:linear-gradient(var(--cyan),transparent);animation:desce 1.6s infinite}
+  @keyframes desce{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  .replay{
+    position:absolute;right:5vw;bottom:28px;z-index:4;opacity:0;
+    font-family:'Orbitron';font-size:11px;letter-spacing:.2em;color:var(--muted);
+    background:none;border:1px solid #223;padding:8px 14px;cursor:pointer
+  }
+  .replay:hover{color:var(--cyan);border-color:var(--cyan)}
+  .pular{
+    position:absolute;right:5vw;top:90px;z-index:60;
+    font-family:'Orbitron';font-size:11px;letter-spacing:.2em;color:var(--muted);
+    background:none;border:none;cursor:pointer
+  }
+
+  /* ===== SEÇÕES ===== */
+  section.bloco{position:relative;padding:140px 6vw;overflow:hidden}
+  .titulo-sec{font-size:clamp(28px,4vw,48px);margin-bottom:18px}
+  .titulo-sec span{color:var(--cyan)}
+  .rotulo{font-family:'Orbitron';font-size:12px;letter-spacing:.35em;color:var(--cyan);display:block;margin-bottom:14px}
+
+  .hex{position:absolute;pointer-events:none;opacity:.5}
+  .hex svg{width:100%;height:100%}
+
+  /* Sobre */
+  #sobre{display:grid;grid-template-columns:1.1fr 1fr;gap:6vw;align-items:center;background:linear-gradient(var(--bg),var(--bg2))}
+  #sobre p{color:var(--muted);margin-bottom:16px;font-size:20px}
+  .painel{
+    position:relative;aspect-ratio:1;max-width:460px;justify-self:center;width:100%;
+  }
+  .painel .camada{
+    position:absolute;border:1px solid rgba(255,59,48,.35);
+    clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  }
+  .painel .c1{inset:0;background:linear-gradient(135deg,rgba(255,59,48,.12),transparent)}
+  .painel .c2{inset:14%;background:linear-gradient(135deg,var(--metal),#11161d)}
+  .painel .c3{inset:30%;background:radial-gradient(circle,var(--cyan),var(--cyan-dim) 60%,#3d0508);box-shadow:0 0 60px var(--cyan)}
+  .painel .num{
+    position:absolute;inset:0;display:grid;place-items:center;z-index:2;
+    font-family:'Orbitron';font-weight:900;font-size:clamp(40px,6vw,72px);color:#fff;
+  }
+
+  /* Serviços */
+  #servicos{background:var(--bg2);text-align:center}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:60px;text-align:left}
+  .card{
+    position:relative;padding:40px 32px;background:linear-gradient(160deg,#1f1012,#0d0708);
+    border:1px solid #33181a;
+    clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px));
+    transition:border-color .3s,transform .3s;
+  }
+  .card:hover{border-color:var(--cyan);transform:translateY(-6px)}
+  .card::before{content:"";position:absolute;top:0;left:0;width:60px;height:2px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+  .card .ic{width:54px;height:54px;margin-bottom:22px}
+  .card h3{font-size:18px;margin-bottom:12px}
+  .card p{color:var(--muted)}
+
+  /* Números */
+  #numeros{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;padding:100px 6vw;
+    background:linear-gradient(90deg,#120606,#2a0c0e,#120606);border-block:1px solid #2c1214}
+  #numeros .n{font-family:'Orbitron';font-weight:900;font-size:clamp(34px,4.5vw,56px);color:var(--cyan);text-shadow:0 0 20px rgba(255,59,48,.5)}
+  #numeros .l{color:var(--muted);text-transform:uppercase;letter-spacing:.15em;font-size:14px}
+
+  /* Depoimentos */
+  #depoimentos{background:var(--bg)}
+  .deps{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-top:50px}
+  .dep{padding:34px;border-left:2px solid var(--cyan);background:rgba(255,59,48,.03)}
+  .dep p{font-size:21px;margin-bottom:18px}
+  .dep b{font-family:'Orbitron';font-size:13px;letter-spacing:.15em;color:var(--cyan)}
+  .dep small{display:block;color:var(--muted)}
+
+  /* Contato */
+  #contato{text-align:center;padding:180px 6vw;background:radial-gradient(ellipse at center,#3a0d10 0%,var(--bg) 65%)}
+  #contato h2{font-size:clamp(32px,5vw,62px);margin-bottom:20px}
+  #contato p{color:var(--muted);max-width:560px;margin:0 auto 40px;font-size:20px}
+  .acoes{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+
+  body > footer{padding:30px 6vw;text-align:center;color:#6b5556;font-size:14px;border-top:1px solid #231213}
+  body > footer small{display:block;margin-top:6px;font-size:12px;opacity:.8}
+
+  /* ===== LOJA ===== */
+  nav{gap:24px;transition:background .3s,padding .3s}
+  nav.solida{background:rgba(10,5,6,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding-top:14px;padding-bottom:14px;border-bottom:1px solid #231213}
+  section{scroll-margin-top:70px}
+  nav ul{margin-left:auto}
+  #vantagens{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:34px 6vw;
+    background:linear-gradient(90deg,#120606,#1f0a0c,#120606);border-block:1px solid #2c1214}
+  .vant{display:flex;align-items:center;gap:14px}
+  .vant svg{width:40px;height:40px;flex:none;fill:none;stroke:var(--cyan);stroke-width:1.8;stroke-linejoin:round}
+  .vant b{display:block;font-size:16px;line-height:1.2}
+  .vant small{color:var(--muted);font-size:14px}
+
+  #colecoes{background:var(--bg);text-align:center}
+  .colecoes{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:50px}
+  .colecao{position:relative;min-height:220px;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;
+    text-align:left;cursor:pointer;color:#fff;border:1px solid #33181a;overflow:hidden;font-family:'Rajdhani',sans-serif;
+    background:radial-gradient(circle at 75% 25%,var(--c1),transparent 55%),linear-gradient(160deg,var(--c2),#0d0708 80%);
+    clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));
+    transition:transform .3s,border-color .3s}
+  .colecao:hover{transform:translateY(-6px);border-color:var(--c1)}
+  .colecao span{font:900 20px 'Orbitron';letter-spacing:.08em}
+  .colecao small{color:rgba(255,255,255,.75);font-size:15px;margin-top:4px}
+
+  #catalogo{background:var(--bg2)}
+  .filtros{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:34px 0 30px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip,#ordem{font:600 14px 'Rajdhani';letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    background:transparent;border:1px solid #3a1a1c;padding:9px 16px;cursor:pointer;transition:.2s}
+  .chip:hover{color:var(--text);border-color:var(--cyan)}
+  .chip.ativo{color:#fff;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 18px rgba(255,59,48,.45)}
+  #ordem{background:#0d0708}
+  .grade-produtos{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .figure{position:relative;display:flex;flex-direction:column;padding:14px 14px 18px;text-align:left;cursor:pointer;
+    color:var(--text);font-family:'Rajdhani',sans-serif;background:linear-gradient(160deg,#1f1012,#0d0708);
+    border:1px solid #33181a;transition:border-color .3s,transform .3s;animation:surge .5s both}
+  .figure:hover{border-color:var(--cor);transform:translateY(-5px)}
+  .figure:hover .foto img{transform:scale(1.05)}
+  @keyframes surge{from{opacity:0;transform:translateY(20px)}}
+  .foto{position:relative;aspect-ratio:4/5;margin-bottom:16px;overflow:hidden;background:#0a0506}
+  .foto img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .foto em{position:absolute;top:10px;left:10px;font:700 10px 'Orbitron';letter-spacing:.15em;font-style:normal;
+    background:var(--cyan);color:#fff;padding:5px 9px}
+  .arte{position:absolute;inset:0;display:grid;place-items:center;color:var(--cor);
+    background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--cor) 35%,transparent),transparent 65%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 22px)}
+  .arte svg{position:absolute;width:78%;opacity:.5}
+  .arte span{font:900 54px 'Orbitron';color:#fff;text-shadow:0 0 24px var(--cor)}
+  .col{font:600 11px 'Orbitron';letter-spacing:.2em;color:var(--cor,var(--cyan));text-transform:uppercase}
+  .figure h3{font-size:17px;line-height:1.25;margin:6px 0 2px}
+  .figure p{color:var(--muted);font-size:15px}
+
+  /* detalhe da figure */
+  #detalhe{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.75);
+    opacity:0;pointer-events:none;transition:opacity .3s}
+  #detalhe.aberto{opacity:1;pointer-events:auto}
+  body.modal-aberto{overflow:hidden}
+  .det-caixa{position:relative;width:min(900px,100%);max-height:calc(100vh - 40px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;
+    background:#0f0708;border:1px solid #3a1a1c;transform:translateY(20px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  #detalhe.aberto .det-caixa{transform:none}
+  .det-foto{position:relative;aspect-ratio:4/5;background:#0a0506}
+  .det-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+  .det-txt{padding:40px 34px;display:flex;flex-direction:column;gap:10px}
+  .det-txt h3{font-size:clamp(24px,3vw,34px);line-height:1.1}
+  .det-txt p{color:var(--muted);font-size:19px}
+  .det-txt ul{list-style:none;margin:10px 0 20px;display:grid;gap:8px}
+  .det-txt li{padding-left:18px;position:relative}
+  .det-txt li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:2px;background:var(--cyan)}
+  .det-txt .btn{align-self:flex-start}
+  .det-credito{color:#6b5556;font-size:12px;margin-top:auto}
+  #detFechar{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;background:rgba(10,5,6,.8);
+    border:1px solid #3a1a1c;color:var(--text);font-size:16px;cursor:pointer}
+
+  @media (max-width:900px){
+    nav ul{display:none}
+    #sobre{grid-template-columns:1fr}
+    .cards,.deps{grid-template-columns:1fr}
+    /* --- celular: leve e fluido --- */
+    nav{padding:14px 5vw}
+    nav.solida{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,5,6,.97)}
+    .logo{font-size:16px}
+    section.bloco{padding:84px 5vw}
+    .hex{display:none}
+    .brilho{filter:none}
+    .titulo-sec{font-size:clamp(24px,7vw,34px)}
+    #vantagens{grid-template-columns:repeat(2,1fr);gap:18px 14px;padding:24px 5vw}
+    .vant{gap:10px;align-items:flex-start}
+    .vant svg{width:28px;height:28px}
+    .vant b{font-size:14px}
+    .vant small{font-size:12px;line-height:1.3;display:block}
+    .colecoes{grid-template-columns:repeat(2,1fr);gap:12px;margin-top:34px}
+    .colecao{min-height:140px;padding:16px}
+    .colecao span{font-size:14px}
+    .colecao small{font-size:13px;line-height:1.3}
+    .filtros{margin:24px 0 20px}
+    .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+      margin:0 -5vw;padding:0 5vw 4px;scroll-snap-type:x proximity}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:none;scroll-snap-align:start;padding:9px 14px;font-size:13px}
+    .grade-produtos{grid-template-columns:repeat(2,1fr);gap:12px}
+    .figure{padding:8px 8px 12px;animation-duration:.35s}
+    .figure:hover{transform:none}
+    .foto{margin-bottom:10px}
+    .arte span{font-size:34px}
+    .figure h3{font-size:15px}
+    .figure p{font-size:13px;line-height:1.3}
+    .col{font-size:9px}
+    #detalhe{padding:0;place-items:end center}
+    .det-caixa{grid-template-columns:1fr;max-height:92svh;border-bottom:none;transform:translateY(40px)}
+    .det-foto{aspect-ratio:auto;height:46svh}
+    .det-txt{padding:22px 20px 28px}
+    .det-txt .btn{align-self:stretch;justify-content:center}
+    #sobre p,.hero-texto p,#contato p{font-size:17px}
+    .dep{padding:24px}
+    .dep p{font-size:18px}
+    #contato{padding:110px 5vw}
+    .acoes .btn{width:100%;justify-content:center}
+    .replay{bottom:18px}
+    .credito{left:5vw;right:5vw;bottom:4px;font-size:10px}
+    #numeros{grid-template-columns:repeat(2,1fr)}
+    .hero-texto{left:5vw;right:5vw;bottom:8vh;text-align:center;max-width:none}
+    #hero.cena2 .hero-texto{left:5vw;right:5vw;margin-top:-150px}
+    .palco{margin-top:-18vh}
+    .hud-txt{display:none}
+  }
+</style>
+</head>
+<body class="travado">
+
+<nav>
+  <div class="logo">MULTIVERSO<span>/</span>616</div>
+  <ul>
+    <li><a href="#colecoes">Coleções</a></li>
+    <li><a href="#catalogo">Catálogo</a></li>
+    <li><a href="#sobre">Quem somos</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<div id="branco"></div>
+<button class="pular" id="pular">PULAR INTRO ›</button>
+
+<!-- ================= HERO ================= -->
+<section id="hero">
+  <div class="grade" data-p="0.3"></div>
+  <canvas id="particulas"></canvas>
+  <div class="brilho" data-p="0.5"></div>
+  <canvas id="modelo3d"></canvas>
+  <div id="clarao"></div>
+
+  <div class="carregando" id="carregando">CARREGANDO SISTEMA <b id="pct">0%</b></div>
+  <div class="palco" id="palco">
+    <!-- HUD -->
+    <div class="hud" id="hud">
+      <svg viewBox="0 0 500 600">
+        <g fill="none" stroke="#ff3b30">
+          <circle id="anel1" cx="250" cy="300" r="230" stroke-width="1" stroke-dasharray="4 10" opacity=".5"/>
+          <circle id="anel2" cx="250" cy="300" r="205" stroke-width="2" stroke-dasharray="60 30 10 30" opacity=".35"/>
+          <circle id="anel3" cx="250" cy="300" r="250" stroke-width="1" stroke-dasharray="200 400" opacity=".6"/>
+          <path d="M40 120 L40 70 L90 70 M460 120 L460 70 L410 70 M40 480 L40 530 L90 530 M460 480 L460 530 L410 530" stroke-width="2" opacity=".8"/>
+        </g>
+      </svg>
+      <div class="hud-txt t1">SISTEMA ONLINE</div>
+      <div class="hud-txt t2">ENERGIA 100%</div>
+      <div class="hud-txt t3">ESTOQUE ▸ ONLINE</div>
+      <div class="hud-txt t4">NÚCLEO MK-01</div>
+    </div>
+
+    <div class="scan" id="scan"></div>
+    <div class="confirmado" id="confirmado">ACESSO LIBERADO</div>
+
+  </div>
+
+  <div class="hero-texto" id="heroTexto" data-p="-0.6">
+    <span class="tag">ACTION FIGURES • COLECIONÁVEIS • MARVEL</span>
+    <h1>MULTIVERSO<br><span>616</span></h1>
+    <p>Action figures e colecionáveis Marvel: os heróis e vilões da Terra-616, prontos para a sua estante.</p>
+    <a href="#catalogo" class="btn">Ver as coleções ›</a>
+  </div>
+
+  <div class="rolar" id="rolar">ROLE<i></i></div>
+  <button class="replay" id="replay">↻ VER DE NOVO</button>
+  <small class="credito">Modelo 3D: “<a href="https://sketchfab.com/3d-models/iron-man-mark-85-8da781aa74024366844b36444c650d69" target="_blank" rel="noopener">Iron Man Mark 85</a>” por <a href="https://sketchfab.com/LLIypuk" target="_blank" rel="noopener">LLIypuk</a>, licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>
+</section>
+
+<!-- ================= VANTAGENS ================= -->
+<section id="vantagens">
+  <div class="vant revela"><svg viewBox="0 0 40 40"><path d="M20 4l14 6v9c0 9-6 15-14 17C12 34 6 28 6 19v-9z"/><path d="M14 20l4 4 8-8"/></svg><div><b>Peças de colecionador</b><small>Conferidas uma a uma</small></div></div>
+  <div class="vant revela"><svg viewBox="0 0 40 40"><path d="M20 5l4.5 9.5L35 16l-7.5 7.3L29.3 34 20 29l-9.3 5 1.8-10.7L5 16l10.5-1.5z"/></svg><div><b>Edições limitadas</b><small>Lançamentos e raridades</small></div></div>
+  <div class="vant revela"><svg viewBox="0 0 40 40"><path d="M6 34V14l14-8 14 8v20M14 34V22h12v12"/></svg><div><b>Escalas de 1/12 a 1/6</b><small>Da prateleira à vitrine</small></div></div>
+  <div class="vant revela"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="6"/><path d="M20 2v8M20 30v8M2 20h8M30 20h8"/></svg><div><b>Curadoria de fã</b><small>Só o que merece estante</small></div></div>
+</section>
+
+<!-- ================= COLEÇÕES ================= -->
+<section class="bloco" id="colecoes">
+  <div class="hex" style="width:300px;height:300px;top:-60px;left:-80px" data-speed="1.2"><svg viewBox="0 0 100 100"><polygon points="50,2 93,26 93,74 50,98 7,74 7,26" fill="none" stroke="#ff3b30" stroke-width=".4"/></svg></div>
+  <span class="rotulo revela">// COLEÇÕES</span>
+  <h2 class="titulo-sec revela">Escolha o seu <span>esquadrão</span></h2>
+  <div class="colecoes">
+    <button class="colecao revela" data-cat="vingadores" style="--c1:#ff3b30;--c2:#7a0a10"><span>VINGADORES</span><small>Homem de Ferro, Capitão, Thor e cia.</small></button>
+    <button class="colecao revela" data-cat="aranha" style="--c1:#e0262f;--c2:#1b3a8f"><span>ARANHAVERSO</span><small>O Teioso e suas variantes</small></button>
+    <button class="colecao revela" data-cat="xmen" style="--c1:#f2c230;--c2:#1d2d6b"><span>X-MEN</span><small>Mutantes de garras e de mira</small></button>
+    <button class="colecao revela" data-cat="viloes" style="--c1:#8b4fd1;--c2:#2a0f3d"><span>VILÕES</span><small>Para quem torce pelo outro lado</small></button>
+  </div>
+</section>
+
+<!-- ================= CATÁLOGO ================= -->
+<section class="bloco" id="catalogo">
+  <span class="rotulo revela">// CATÁLOGO</span>
+  <h2 class="titulo-sec revela">Heróis e vilões <span>da Terra-616</span></h2>
+  <div class="filtros revela">
+    <div class="chips" id="chips">
+      <button class="chip ativo" data-cat="todos">Todos</button>
+      <button class="chip" data-cat="vingadores">Vingadores</button>
+      <button class="chip" data-cat="aranha">Aranhaverso</button>
+      <button class="chip" data-cat="xmen">X-Men</button>
+      <button class="chip" data-cat="viloes">Vilões</button>
+    </div>
+  </div>
+  <div class="grade-produtos" id="figures"></div>
+</section>
+
+<!-- ================= DESTAQUE ================= -->
+<section class="bloco" id="sobre">
+  <div class="hex" style="width:220px;height:220px;top:6%;right:4%" data-speed="1.4"><svg viewBox="0 0 100 100"><polygon points="50,2 93,26 93,74 50,98 7,74 7,26" fill="none" stroke="#ff3b30" stroke-width=".6"/></svg></div>
+  <div class="hex" style="width:90px;height:90px;bottom:10%;left:3%" data-speed="2.2"><svg viewBox="0 0 100 100"><polygon points="50,2 93,26 93,74 50,98 7,74 7,26" fill="rgba(255,59,48,.15)" stroke="#ff3b30" stroke-width="1"/></svg></div>
+  <div class="revela">
+    <span class="rotulo">// QUEM SOMOS</span>
+    <h2 class="titulo-sec">Feita por <span>colecionadores</span></h2>
+    <p>Somos fãs antes de sermos loja. Cada figure é conferida, fotografada e embalada como peça de coleção, do jeito que a gente gostaria de receber.</p>
+    <p>Lançamentos, pré-vendas e peças difíceis de achar: se é do universo Marvel e merece estar na sua estante, a gente corre atrás.</p>
+    <a href="#catalogo" class="btn fantasma" style="margin-top:14px">Ver o catálogo ›</a>
+  </div>
+  <div class="painel revela">
+    <div class="camada c1" data-speed="0.4"></div>
+    <div class="camada c2" data-speed="0.9"></div>
+    <div class="camada c3" data-speed="1.5"></div>
+    <div class="num" data-speed="1.5">616</div>
+  </div>
+</section>
+
+<!-- ================= NÚMEROS (exemplo: troque pelos seus) ================= -->
+<section id="numeros">
+  <div class="revela"><div class="n" data-alvo="1200" data-suf="+">0</div><div class="l">Figures na estante</div></div>
+  <div class="revela"><div class="n" data-alvo="150" data-suf="+">0</div><div class="l">Personagens</div></div>
+  <div class="revela"><div class="n" data-alvo="98" data-suf="%">0</div><div class="l">Avaliações positivas</div></div>
+  <div class="revela"><div class="n" data-alvo="27" data-suf="">0</div><div class="l">Estados atendidos</div></div>
+</section>
+
+<!-- ================= AVALIAÇÕES (exemplo: troque por avaliações reais) ================= -->
+<section class="bloco" id="depoimentos">
+  <span class="rotulo revela">// RELATÓRIOS DE MISSÃO</span>
+  <h2 class="titulo-sec revela">O que dizem os <span>colecionadores</span></h2>
+  <div class="deps">
+    <div class="dep revela">
+      <p>“Chegou rapidinho e a caixa veio perfeita, sem um amassado. Já virou o destaque da minha estante.”</p>
+      <b>NOME DO CLIENTE</b><small>Cidade — UF</small>
+    </div>
+    <div class="dep revela">
+      <p>“Atendimento de quem entende do assunto. Me ajudaram a achar uma figure que eu procurava há meses.”</p>
+      <b>NOME DO CLIENTE</b><small>Cidade — UF</small>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTATO ================= -->
+<section id="contato">
+  <span class="rotulo revela">// PRÓXIMA MISSÃO</span>
+  <h2 class="revela">Procurando um <span style="color:var(--cyan)">herói</span> específico?</h2>
+  <p class="revela">Fale com a gente: encontramos peças raras e avisamos dos próximos lançamentos.</p>
+  <div class="acoes revela">
+    <a href="#" class="btn" target="_blank" id="btnWhats">Chamar no WhatsApp ›</a>
+    <a href="#" class="btn fantasma" target="_blank" id="btnInsta">Seguir no Instagram</a>
+  </div>
+</section>
+
+<footer>
+  © 2026 <span class="nome-loja">MULTIVERSO 616</span>. Todos os direitos reservados.<br>
+  <small>Loja independente, sem afiliação com a Marvel ou a Disney. Personagens e marcas pertencem aos seus respectivos donos.</small><br>
+  <small>Fotos das figures: <a href="https://www.flickr.com/photos/27745117@N00/" target="_blank" rel="noopener">Hannaford</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>) e <a href="https://www.flickr.com/photos/jdhancock/" target="_blank" rel="noopener">JD Hancock</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), via Flickr, recortadas para o site.</small>
+</footer>
+
+<!-- ================= DETALHE DA FIGURE ================= -->
+<div id="detalhe" role="dialog" aria-modal="true" aria-label="Detalhes da figure">
+  <div class="det-caixa">
+    <button id="detFechar" aria-label="Fechar">✕</button>
+    <div class="det-foto" id="detFoto"></div>
+    <div class="det-txt">
+      <small class="col" id="detCol"></small>
+      <h3 id="detNome"></h3>
+      <p id="detVer"></p>
+      <ul id="detInfo"></ul>
+      <a href="#contato" class="btn" onclick="document.getElementById('detFechar').click()">Quero saber mais ›</a>
+      <small class="det-credito" id="detCredito"></small>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CATÁLOGO ================= -->
+<script>
+/* ============================================================
+   CONFIGURAÇÃO — edite aqui
+   ============================================================ */
+const LOJA = {
+  nome: 'MULTIVERSO 616',
+  whatsapp: '5500000000000',
+  instagram: 'https://instagram.com/',
+};
+/* Figures do catálogo.
+   FOTOS: coloque em img/colecao/ com o id da figure no nome (ex.: img/colecao/thor.jpg)
+   que a página encontra sozinha. Sem foto, aparece a arte provisória.
+   cat: vingadores | aranha | xmen | viloes      cor: cor de destaque
+   credito: autor/licença da foto (obrigatório para fotos Creative Commons) */
+const LICENCAS = {"CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/", "CC BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/"};
+const FIGURES = [
+  {id:'ironman', nome:'Homem de Ferro', ver:'Mark 85', det:'Escala 1/6 • 32 cm • LED nos olhos e no reator', cat:'vingadores', cor:'#ff3b30', selo:'DESTAQUE', img:'img/colecao/ironman.jpg', credito:'render do modelo 3D “Iron Man Mark 85” de LLIypuk (CC BY 4.0)'},
+  {id:'capitao', nome:'Capitão América', ver:'Traje clássico', det:'Articulado • 15 cm • escudo e mãos extras', cat:'vingadores', cor:'#2f6bff', img:'img/colecao/capitao.jpg', credito:'Hannaford', fonte:'https://www.flickr.com/photos/27745117@N00/40761001431', lic:'CC BY-SA 2.0'},
+  {id:'thor', nome:'Thor', ver:'Rompe-Tormentas', det:'Articulado • 15 cm • espada e capa', cat:'vingadores', cor:'#6fb6ff', img:'img/colecao/thor.jpg', credito:'Hannaford', fonte:'https://www.flickr.com/photos/27745117@N00/35891219724', lic:'CC BY-SA 2.0'},
+  {id:'hulk', nome:'Hulk', ver:'Fúria verde', det:'Articulado • 10 cm • linha clássica', cat:'vingadores', cor:'#3fbf4f', selo:'EDIÇÃO LIMITADA', img:'img/colecao/hulk.jpg', credito:'JD Hancock', fonte:'https://www.flickr.com/photos/jdhancock/7186117659', lic:'CC BY 2.0'},
+  {id:'pantera', nome:'Pantera Negra', ver:'Wakanda', det:'Articulado • 15 cm • lança e capa', cat:'vingadores', cor:'#9b6bff', img:'img/colecao/pantera.jpg', credito:'Hannaford', fonte:'https://www.flickr.com/photos/27745117@N00/26078893778', lic:'CC BY-SA 2.0'},
+  {id:'aranha', nome:'Homem-Aranha', ver:'Traje clássico', det:'Articulado • 10 cm • poses dinâmicas', cat:'aranha', cor:'#e0262f', selo:'FAVORITO', img:'img/colecao/aranha.jpg', credito:'JD Hancock', fonte:'https://www.flickr.com/photos/jdhancock/4748243036', lic:'CC BY 2.0'},
+  {id:'noir', nome:'Homem-Aranha Noir', ver:'Anos 30', det:'Articulado • 15 cm • sobretudo de tecido', cat:'aranha', cor:'#8e8e9a', img:'img/colecao/noir.jpg', credito:'Hannaford', fonte:'https://www.flickr.com/photos/27745117@N00/43390475432', lic:'CC BY-SA 2.0'},
+  {id:'wolverine', nome:'Wolverine', ver:'Uniforme amarelo', det:'Articulado • 15 cm • garras de metal', cat:'xmen', cor:'#f2c230', img:'img/colecao/wolverine.jpg', credito:'Hannaford', fonte:'https://www.flickr.com/photos/27745117@N00/44543371651', lic:'CC BY-SA 2.0'},
+  {id:'deadpool', nome:'Deadpool', ver:'Mercenário tagarela', det:'Articulado • 15 cm • katanas e acessórios', cat:'xmen', cor:'#d0202a', img:'img/colecao/deadpool.jpg', credito:'Hannaford', fonte:'https://www.flickr.com/photos/27745117@N00/26071617887', lic:'CC BY-SA 2.0'},
+  {id:'thanos', nome:'Thanos', ver:'Manopla do Infinito', det:'Articulado • 20 cm • Manopla do Infinito', cat:'viloes', cor:'#a45be0', selo:'DESTAQUE', img:'img/colecao/thanos.jpg', credito:'Hannaford', fonte:'https://www.flickr.com/photos/27745117@N00/40051431344', lic:'CC BY-SA 2.0'},
+  {id:'doom', nome:'Doutor Destino', ver:'Infame Homem de Ferro', det:'Articulado • 15 cm • capuz e capa', cat:'viloes', cor:'#7fd36a', img:'img/colecao/doom.jpg', credito:'Hannaford', fonte:'https://www.flickr.com/photos/27745117@N00/46985640915', lic:'CC BY-SA 2.0'},
+  {id:'loki', nome:'Loki', ver:'Deus da trapaça', det:'Articulado • 10 cm • cetro e capa', cat:'viloes', cor:'#3fbf6f', img:'img/colecao/loki.jpg', credito:'JD Hancock', fonte:'https://www.flickr.com/photos/jdhancock/4421040523', lic:'CC BY 2.0'},
+];
+const NOMES_CAT = {vingadores:'Vingadores', aranha:'Aranhaverso', xmen:'X-Men', viloes:'Vilões'};
+
+const $ = id => document.getElementById(id);
+const iniciais = n => n.split(/[\s-]+/).filter(p => p.length > 2).slice(0,2).map(p => p[0]).join('').toUpperCase();
+document.querySelectorAll('.nome-loja').forEach(e => e.textContent = LOJA.nome);
+$('btnWhats').href = `https://wa.me/${LOJA.whatsapp}`;
+$('btnInsta').href = LOJA.instagram;
+
+function arte(f, grande){
+  if (f.img) return `<img src="${f.img}" alt="${f.nome} — ${f.ver}" ${grande ? '' : 'loading="lazy" decoding="async"'}>`;
+  return `<div class="arte" style="--cor:${f.cor}">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    <span>${iniciais(f.nome)}</span></div>`;
+}
+
+/* ---------- Vitrine ---------- */
+let filtro = 'todos';
+function vitrine(){
+  const lista = FIGURES.filter(f => filtro === 'todos' || f.cat === filtro);
+  $('figures').innerHTML = lista.map((f,i) => `
+    <button class="figure" data-id="${f.id}" style="--cor:${f.cor};animation-delay:${Math.min(i,8)*0.04}s">
+      <div class="foto">${arte(f)}${f.selo ? `<em>${f.selo}</em>` : ''}</div>
+      <small class="col">${NOMES_CAT[f.cat]}</small>
+      <h3>${f.nome}</h3>
+      <p>${f.ver}</p>
+    </button>`).join('');
+}
+function filtrar(cat){
+  filtro = cat;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('ativo', c.dataset.cat === cat));
+  vitrine();
+}
+$('chips').addEventListener('click', e => { if (e.target.dataset.cat) filtrar(e.target.dataset.cat); });
+document.querySelectorAll('.colecao').forEach(b => b.addEventListener('click', () => {
+  filtrar(b.dataset.cat);
+  $('catalogo').scrollIntoView({behavior:'smooth'});
+}));
+
+/* ---------- Detalhe da figure ---------- */
+$('figures').addEventListener('click', e => {
+  const b = e.target.closest('.figure'); if (!b) return;
+  const f = FIGURES.find(x => x.id === b.dataset.id);
+  $('detFoto').innerHTML = arte(f, true);
+  $('detFoto').style.setProperty('--cor', f.cor);
+  $('detCol').textContent = NOMES_CAT[f.cat];
+  $('detNome').textContent = f.nome;
+  $('detVer').textContent = f.ver;
+  $('detInfo').innerHTML = f.det.split('•').map(t => `<li>${t.trim()}</li>`).join('');
+  $('detCredito').innerHTML = !f.credito ? '' : f.fonte
+    ? `Foto: <a href="${f.fonte}" target="_blank" rel="noopener">${f.credito}</a> (Flickr), recortada • <a href="${LICENCAS[f.lic]}" target="_blank" rel="noopener">${f.lic}</a>`
+    : 'Foto: ' + f.credito;
+  $('detalhe').classList.add('aberto'); document.body.classList.add('modal-aberto');
+});
+const fechar = () => { $('detalhe').classList.remove('aberto'); document.body.classList.remove('modal-aberto'); };
+$('detFechar').onclick = fechar;
+$('detalhe').addEventListener('click', e => { if (e.target.id === 'detalhe') fechar(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+
+vitrine();
+// procura img/colecao/<id>.jpg|.webp|.png de cada figure e atualiza a vitrine uma vez só
+Promise.all(FIGURES.filter(f => !f.img).map(f => new Promise(ok => {
+  const tentar = ext => {
+    if (!ext.length) return ok();
+    const t = new Image();
+    t.onload = () => { f.img = t.src; ok(); };
+    t.onerror = () => tentar(ext.slice(1));
+    t.src = `img/colecao/${f.id}.${ext[0]}`;
+  };
+  tentar(['jpg','webp','png']);
+}))).then(vitrine);
+const navEl = document.querySelector('nav');
+addEventListener('scroll', () => navEl.classList.toggle('solida', scrollY > 60), {passive:true});
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+/* Estado da câmera/modelo 3D — animado pela intro, lido pelo módulo Three.js abaixo */
+window.est3d = {rot:0, alvoX:0, alvoY:0.95, alvoZ:0, dist:4.8, olho:0, ativo:1};
+
+gsap.registerPlugin(ScrollTrigger);
+// celular / tela de toque: menos efeitos pesados
+const MOBILE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+ScrollTrigger.config({ignoreMobileResize:true});   // barra de endereço do celular não recalcula tudo
+
+/* ---------- Partículas ---------- */
+const cv = document.getElementById('particulas');
+const ctx = cv.getContext('2d');
+let pts = [];
+const DPR = Math.min(devicePixelRatio, MOBILE ? 1.5 : 2);
+let larguraAnt = 0;
+function tamanho(){
+  if (MOBILE && innerWidth === larguraAnt) return;   // ignora a barra do navegador subindo/descendo
+  larguraAnt = innerWidth;
+  const devicePixelRatio = DPR;
+  cv.width = cv.offsetWidth * devicePixelRatio;
+  cv.height = cv.offsetHeight * devicePixelRatio;
+  pts = Array.from({length: Math.min(MOBILE ? 35 : 110, innerWidth/12)}, () => ({
+    x: Math.random()*cv.width, y: Math.random()*cv.height,
+    r: (Math.random()*1.8+.4)*devicePixelRatio,
+    vy: -(Math.random()*.4+.1)*devicePixelRatio,
+    vx: (Math.random()-.5)*.2*devicePixelRatio,
+    a: Math.random()*.7+.2
+  }));
+}
+function loop(){
+  requestAnimationFrame(loop);
+  if (scrollY > innerHeight || document.hidden) return;   // fora da tela: não desenha
+  ctx.clearRect(0,0,cv.width,cv.height);
+  for (const p of pts){
+    p.x += p.vx; p.y += p.vy;
+    if (p.y < -5) { p.y = cv.height + 5; p.x = Math.random()*cv.width; }
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(255,59,48,${p.a})`; ctx.fill();
+  }
+}
+tamanho(); loop();
+addEventListener('resize', tamanho);
+
+/* ---------- HUD girando ---------- */
+const giros = [
+  gsap.to('#anel1',{rotation:360,svgOrigin:'250 300',duration:40,repeat:-1,ease:'none'}),
+  gsap.to('#anel2',{rotation:-360,svgOrigin:'250 300',duration:25,repeat:-1,ease:'none'}),
+  gsap.to('#anel3',{rotation:360,svgOrigin:'250 300',duration:12,repeat:-1,ease:'none'}),
+];
+
+/* ---------- Intro: giro + zoom até o olho -> clarão branco -> cena 2 ---------- */
+const hero = document.getElementById('hero');
+function entrarCena2(){
+  est3d.ativo = 0;                       // para o 3D
+  giros.forEach(g => g.pause());         // para os anéis do HUD (escondidos na cena 2)
+  hero.classList.add('cena2');
+}
+function sairCena2(){
+  giros.forEach(g => g.play());
+  hero.classList.remove('cena2');
+  est3d.ativo = 1;
+  if (window.retomar3d) window.retomar3d();
+}
+function montarIntro(){
+  const tl = gsap.timeline({paused:true, onComplete:liberar});
+  tl.call(sairCena2)
+    .set(est3d,{rot:0, alvoX:0, alvoY:0.95, alvoZ:0, dist:4.8, olho:0})
+    .set('.hero-texto > *',{opacity:0,y:30})
+    .set('nav,.rolar,.replay,.confirmado,.hud-txt',{opacity:0})
+    .set('#branco',{opacity:0})
+    .set('#clarao',{opacity:0,scale:.3})
+
+    .fromTo('#modelo3d',{opacity:0},{opacity:1,duration:1.2})
+    .fromTo('#palco',{opacity:0,scale:.8},{opacity:1,scale:1,duration:1.3,ease:'power3.out'},'<')
+    .fromTo('#hud',{opacity:0,scale:1.2},{opacity:1,scale:1,duration:1,ease:'power2.out'},'-=.9')
+    // corpo inteiro -> gira uma volta enquanto a câmera fecha no rosto
+    .to(est3d,{rot:Math.PI*2,duration:6,ease:'power2.inOut'},'seq')
+    .to(est3d,{alvoY:()=>OLHO.y,alvoZ:()=>OLHO.z,dist:0.6,duration:6,ease:'power3.inOut'},'seq')
+    .to('.hud-txt',{opacity:1,stagger:.15,duration:.3},'seq+=.6')
+    .fromTo('#scan',{top:'15%',opacity:1},{top:'80%',duration:.7,ease:'power1.inOut'},'seq+=4.6')
+    .to('#scan',{opacity:0,duration:.2})
+    // mergulho no olho: ele acende cada vez mais
+    .to('#hud,#palco',{opacity:0,duration:.8},'olho')
+    .to(est3d,{alvoX:()=>OLHO.x,alvoY:()=>OLHO.y-0.003,duration:1.5,ease:'power2.inOut'},'olho')
+    .to(est3d,{dist:0.035,duration:2.6,ease:'power2.in'},'olho')
+    .to(est3d,{olho:1,duration:2.6,ease:'power2.in'},'olho')
+    .to('#clarao',{opacity:1,scale:4,duration:1.6,ease:'power2.in'},'olho+=1.1')
+    .to('#branco',{opacity:1,duration:.7,ease:'power1.in'},'olho+=2')
+    // página toda branca -> troca de cena
+    .call(entrarCena2)
+    .to('#branco',{opacity:0,duration:1.6,ease:'power2.out'},'+=.25')
+    .to('nav',{opacity:1,duration:.6},'-=1')
+    .to('.hero-texto > *',{opacity:1,y:0,stagger:.12,duration:.8,ease:'power3.out'},'-=1.1')
+    .to('.rolar,.replay',{opacity:1,duration:.6},'-=.3');
+  return tl;
+}
+let intro = montarIntro();
+gsap.set('#palco,#modelo3d',{opacity:0});
+
+function iniciar(){
+  document.getElementById('carregando').remove();
+  const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduzido) pular(); else intro.play();
+}
+
+function liberar(){
+  document.body.classList.remove('travado');
+  document.getElementById('pular').style.display = 'none';
+  ScrollTrigger.refresh();
+}
+
+function pular(){ intro.progress(1); entrarCena2(); gsap.set('#branco',{opacity:0}); liberar(); }
+document.getElementById('pular').onclick = pular;
+// rolar / deslizar durante a intro = pular (a página nunca fica "presa")
+function quererRolar(){
+  if (intro.isActive() && document.body.classList.contains('travado')) pular();
+}
+addEventListener('wheel', quererRolar, {passive:true});
+addEventListener('touchmove', quererRolar, {passive:true});
+document.getElementById('replay').onclick = () => {
+  scrollTo({top:0});
+  document.body.classList.add('travado');
+  document.getElementById('pular').style.display = '';
+  intro.kill(); intro = montarIntro(); intro.play();
+};
+
+/* ---------- Paralaxe (só no computador: no celular a rolagem fica mais leve sem ela) ---------- */
+if (!MOBILE) {
+const heroST = {trigger:'#hero',start:'top top',end:'bottom top',scrub:true};
+gsap.to('.grade',{yPercent:25,ease:'none',scrollTrigger:heroST});
+gsap.to('.brilho',{yPercent:60,scale:1.4,ease:'none',scrollTrigger:heroST});
+gsap.to('#hud',{yPercent:15,rotation:20,opacity:.2,ease:'none',scrollTrigger:heroST});
+gsap.to('#heroTexto',{yPercent:-80,opacity:0,ease:'none',scrollTrigger:heroST});
+gsap.to('#particulas',{yPercent:-20,ease:'none',scrollTrigger:heroST});
+
+/* ---------- Paralaxe das seções ---------- */
+document.querySelectorAll('[data-speed]').forEach(el => {
+  const s = parseFloat(el.dataset.speed);
+  gsap.fromTo(el,{y:60*s},{y:-60*s,ease:'none',
+    scrollTrigger:{trigger:el.closest('section'),start:'top bottom',end:'bottom top',scrub:true}});
+});
+}
+
+/* ---------- Revelação ao rolar ---------- */
+gsap.utils.toArray('.revela').forEach(el => {
+  gsap.to(el,{opacity:1,y:0,duration:MOBILE ? .6 : .9,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 90%'}});
+});
+
+/* ---------- Contadores ---------- */
+document.querySelectorAll('[data-alvo]').forEach(el => {
+  const obj = {v:0};
+  gsap.to(obj,{v:+el.dataset.alvo,duration:2,ease:'power2.out',
+    scrollTrigger:{trigger:el,start:'top 85%'},
+    onUpdate:() => el.textContent = Math.round(obj.v) + el.dataset.suf});
+});
+
+/* ---------- Capacete segue o mouse ---------- */
+if (!MOBILE) addEventListener('mousemove', e => {
+  if (scrollY > innerHeight*.5) return;
+  const dx = (e.clientX/innerWidth - .5), dy = (e.clientY/innerHeight - .5);
+  gsap.to('#palco',{x:dx*25,y:dy*18,rotationY:dx*10,rotationX:-dy*8,duration:1,ease:'power2.out',transformPerspective:900});
+  gsap.to('.brilho',{x:dx*-40,y:dy*-30,duration:1.2});
+});
+</script>
+
+<!-- ================= MODELO 3D DO HERO (Three.js) ================= -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const MOBILE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+const MODELO = MOBILE ? 'modelo-mobile.glb'     // 1,8 MB • ~400 mil vértices • texturas 1024
+                      : 'modelo-leve.glb';      // 4,1 MB • ~800 mil vértices • texturas 2048 (original: modelo.glb)
+const est = window.est3d;
+const hero   = document.getElementById('hero');
+const canvas = document.getElementById('modelo3d');
+const pct    = document.getElementById('pct');
+
+/* ---------- Cena ---------- */
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.25 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const cena = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+cena.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(28, 1, 0.004, 20);   // near pequeno: a câmera encosta no olho
+
+// luzes no tema vermelho da página
+const chave = new THREE.DirectionalLight(0xffffff, 1.6); chave.position.set(2, 3, 4);
+const recorteE = new THREE.DirectionalLight(0xff3b30, 4); recorteE.position.set(-3, 2, -3);
+const recorteD = new THREE.DirectionalLight(0xff6a5e, 3); recorteD.position.set(3, 1.5, -2.5);
+const reator = new THREE.PointLight(0xff3b30, 2, 4); reator.position.set(0, 1.2, 1.2);
+const luzOlho = new THREE.PointLight(0xffffff, 0, 0.35);           // ilumina a máscara quando o olho acende
+cena.add(chave, recorteE, recorteD, reator, luzOlho);
+
+const pivo = new THREE.Group();
+cena.add(pivo);
+
+// olhos: começam pretos e acendem em branco
+const olhoMat = new THREE.MeshStandardMaterial({color:0x050505, roughness:.35, metalness:.3,
+  emissive:0xffffff, emissiveIntensity:0});
+
+function tamanho(){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', tamanho);
+tamanho();
+
+/* ---------- Arrastar para girar + mouse ---------- */
+let arrasto = 0, arrastoVel = 0, segurando = false, ultimoX = 0, mx = 0, my = 0;
+canvas.addEventListener('pointerdown', e => { segurando = true; ultimoX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+addEventListener('pointermove', e => {
+  mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5;
+  if (!segurando) return;
+  arrastoVel = (e.clientX - ultimoX) * 0.006; ultimoX = e.clientX;
+});
+addEventListener('pointerup', () => { segurando = false; });
+
+/* ---------- Loop (para quando o hero sai da tela ou na cena 2) ---------- */
+let visivel = true, rodando = false;
+const t0 = performance.now();
+function render(){
+  if (!visivel || !est.ativo) { rodando = false; return; }
+  rodando = true;
+  requestAnimationFrame(render);
+  const t = (performance.now() - t0) / 1000;
+  arrasto += arrastoVel; arrastoVel *= 0.92;
+  if (!segurando) arrasto *= 0.97;                 // volta suave para frente
+  const k = est.dist / 4.8;                        // movimentos menores quanto mais perto
+  pivo.rotation.y = est.rot + (arrasto + mx * 0.25) * Math.min(1, k * 3);
+  pivo.position.y = Math.sin(t * 1.2) * 0.012 * k;  // flutuação leve
+  camera.position.set(est.alvoX, est.alvoY + (0.05 - my * 0.2) * k, est.alvoZ + est.dist);
+  camera.lookAt(est.alvoX, est.alvoY, est.alvoZ);
+  reator.intensity = 1.6 + Math.sin(t * 3) * 0.5;  // pulso do reator
+  olhoMat.emissiveIntensity = Math.pow(est.olho, 1.6) * 60;
+  olhoMat.color.setScalar(0.02 + est.olho * 0.98);
+  luzOlho.intensity = est.olho * 4;
+  renderer.render(cena, camera);
+}
+window.retomar3d = () => { if (!rodando) render(); };
+new IntersectionObserver(([e]) => {
+  visivel = e.isIntersecting;
+  if (visivel) window.retomar3d();
+}).observe(hero);
+
+/* ---------- Carrega o modelo e só então começa a intro ---------- */
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODELO, gltf => {
+  const m = gltf.scene;
+  const box = new THREE.Box3().setFromObject(m);
+  const c = box.getCenter(new THREE.Vector3());
+  m.position.set(-c.x, -box.min.y, -c.z);          // pés no chão, centralizado
+  pivo.add(m);
+  pivo.updateMatrixWorld(true);
+
+  // olhos da máscara (separados no Blender: 3d/mascara.py) -> pretos + posição do olho para o zoom
+  const olhos = m.getObjectByName('MascaraOlhos');
+  const v = new THREE.Vector3(), soma = new THREE.Vector3(); let n = 0;
+  olhos.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = olhoMat;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++){
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+      if (v.x > 0) { soma.add(v); n++; }           // olho direito da armadura (esquerda da tela)
+    }
+  });
+  window.OLHO = soma.divideScalar(n);
+  luzOlho.position.copy(window.OLHO).add(new THREE.Vector3(0, 0, 0.03));
+
+  tamanho(); render();
+  window.iniciar();
+}, ev => {
+  if (ev.total) pct.textContent = Math.round(ev.loaded / ev.total * 100) + '%';
+}, err => {
+  console.error(err);
+  pct.textContent = location.protocol === 'file:' ? '— ABRA VIA SERVIDOR LOCAL' : '— FALHA AO CARREGAR';
+});
+</script>
+
+</body>
+</html>
